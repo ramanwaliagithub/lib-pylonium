@@ -1,8 +1,18 @@
+"""Page object for the local testpage.html fixture used by the test suite."""
+
 from pylonium.ext.driver import *
 from selenium.webdriver.common.by import By
 
 
 class WebPageObjects:
+    """Locators and element getters for testpage.html.
+
+    Exposes each locator as a ``(By, value)`` tuple attribute (suffixed
+    ``_by``) alongside a lambda that resolves it to a live ``WebElement``
+    via ``self.driver``, so tests can use whichever form fits the pylonium
+    helper they're calling.
+    """
+
     def __init__(self, driver):
         self.driver = driver
 

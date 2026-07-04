@@ -1,3 +1,10 @@
+"""Shared pytest fixtures and hooks for the pylonium test suite.
+
+Provides a class-scoped ``Browser`` fixture pointed at the local
+``testpage.html`` fixture page, and a pytest-html hook that attaches a
+screenshot plus page source to the report for any failed/xfailed test.
+"""
+
 import os
 import time
 from pathlib import Path
@@ -13,6 +20,11 @@ TEST_PAGE_URL = DIR_PATH + "\\testpage.html"
 
 @pytest.fixture(scope="class")
 def one_time_setup_and_teardown(request):
+    """Launch one Browser per test class, exposing it as ``self.browser``/``self.driver``.
+
+    Navigates to the local ``testpage.html`` fixture page before yielding,
+    and quits the driver once every test in the class has run.
+    """
     global BROWSER
     BROWSER = Browser(implicit_wait=0, url=TEST_PAGE_URL)
     if request.cls is not None:
@@ -24,6 +36,7 @@ def one_time_setup_and_teardown(request):
 
 @pytest.hookimpl(hookwrapper=True)
 def pytest_runtest_makereport(item):
+    """Attach a screenshot and page-source dump to the HTML report on failure."""
     pytest_html = item.config.pluginmanager.getplugin("html")
     outcome = yield
     report = outcome.get_result()
